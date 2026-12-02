@@ -162,8 +162,10 @@ await runBars({
     }
 
     // Pacer flips on schedule; buys stop once the filled-trade target is met,
-    // but an open pacer position is still closed on its next flip.
-    if (bar >= nextPacerBar && !hasPending('pacer')) {
+    // but an open pacer position is still closed on its next flip, and any
+    // pacer position still open at the end bar is closed there regardless
+    // of the flip schedule so nothing is left to the final flatten.
+    if ((bar >= nextPacerBar || (bar >= END_BAR && pacerQty > 0n)) && !hasPending('pacer')) {
       if (pacerQty > 0n) {
         if (send('pacer', 'sell', 'SPYX', pacerQty)) nextPacerBar = bar + PACER_EVERY;
       } else if (filledTrades < PACER_TARGET && bar < END_BAR && present.has('SPYX')) {
